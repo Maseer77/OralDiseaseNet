@@ -2,16 +2,15 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from werkzeug.utils import secure_filename
 
 import os
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+
 import io
 import json
 import numpy as np
 from io import BytesIO
 from PIL import Image
 import tensorflow as tf
-
-from tensorflow.keras.utils import load_img, img_to_array
-from keras.applications.vgg16 import preprocess_input, decode_predictions
-from tensorflow.keras.applications.resnet50 import ResNet50
 
 
 # ─────────────────────────────────────────
@@ -27,9 +26,7 @@ app.config['SECRET_KEY'] = 'oralscan-secret-key-change-in-production'
 # ML MODEL  (loaded once at startup)
 # ─────────────────────────────────────────
 
-MODEL = tf.keras.Sequential([
-    tf.keras.layers.TFSMLayer("./saved_model/1", call_endpoint="serving_default")
-])
+MODEL = tf.keras.layers.TFSMLayer("./saved_model/1", call_endpoint="serving_default")
 
 CLASS_NAMES = [
     'hairytonguedataset',
@@ -92,9 +89,10 @@ def predict():
     image_arr  = read_file_as_image(image_bytes)
     img_batch  = np.expand_dims(image_arr, 0).astype(np.float32)
 
-    predictions = MODEL.predict(img_batch)
+    predictions = MODEL(img_batch)
     if isinstance(predictions, dict):
         predictions = next(iter(predictions.values()))
+    predictions = predictions.numpy()
     predicted_class = CLASS_NAMES[np.argmax(predictions[0])]
     confidence     = float(np.max(predictions[0]))
 
