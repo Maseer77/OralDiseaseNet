@@ -1,7 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
-from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
-from werkzeug.security import generate_password_hash, check_password_hash
+from flask import Flask, render_template, request
 
 import os
 import io
@@ -29,59 +26,14 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
 
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'oralscan-secret-key-change-in-production')
-database_url = os.environ.get('DATABASE_URL', f"sqlite:///{os.path.join(BASE_DIR, 'instance', 'users.db')}")
-if database_url.startswith('postgres://'):
-    database_url = database_url.replace('postgres://', 'postgresql://', 1)
-app.config['SQLALCHEMY_DATABASE_URI'] = database_url
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-os.makedirs(os.path.join(BASE_DIR, 'instance'), exist_ok=True)
-
-# ─────────────────────────────────────────
-# EXTENSIONS
-# ─────────────────────────────────────────
-
-db = SQLAlchemy(app)
-
-login_manager = LoginManager(app)
-login_manager.login_view = 'login'
-login_manager.login_message = 'Please log in to access the detection tool.'
-login_manager.login_message_category = 'warning'
-
-
-# ─────────────────────────────────────────
-# USER MODEL
-# ─────────────────────────────────────────
-
-class User(UserMixin, db.Model):
-    __tablename__ = 'users'
-
-    id            = db.Column(db.Integer, primary_key=True)
-    username      = db.Column(db.String(80),  unique=True, nullable=False)
-    email         = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(256), nullable=False)
-
-    def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
-
-    def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
-
-    def __repr__(self):
-        return f'<User {self.username}>'
-
-
-@login_manager.user_loader
-def load_user(user_id):
-    return User.query.get(int(user_id))
-
 
 # ─────────────────────────────────────────
 # ML MODEL  (loaded once at startup)
 # ─────────────────────────────────────────
 
 MODEL_PATH = os.path.join(BASE_DIR, 'saved_model', 'model.tflite')
+GATE_MODEL_PATH = os.path.join(BASE_DIR, 'saved_model', 'oral_gate.tflite')
+PROTOTYPES_PATH = os.path.join(BASE_DIR, 'saved_model', 'oral_prototypes.npz')
 DETAILS_PATH = os.path.join(BASE_DIR, 'saved_model', 'details.json')
 
 INTERPRETER = Interpreter(model_path=MODEL_PATH)
@@ -89,6 +41,18 @@ INTERPRETER.allocate_tensors()
 INPUT_DETAILS = INTERPRETER.get_input_details()
 OUTPUT_DETAILS = INTERPRETER.get_output_details()
 MODEL_LOCK = threading.Lock()
+
+GATE_INTERPRETER = Interpreter(model_path=GATE_MODEL_PATH)
+GATE_INTERPRETER.allocate_tensors()
+GATE_INPUT_DETAILS = GATE_INTERPRETER.get_input_details()
+GATE_OUTPUT_DETAILS = GATE_INTERPRETER.get_output_details()
+GATE_LOCK = threading.Lock()
+
+_proto_data = np.load(PROTOTYPES_PATH)
+ORAL_CENTROID = _proto_data['centroid'].astype(np.float32)
+ORAL_PROTOTYPES = _proto_data['prototypes'].astype(np.float32)
+ORAL_CENTROID_THRESHOLD = 0.50
+ORAL_PROTO_THRESHOLD = 0.50
 
 CLASS_NAMES = [
     'hairytonguedataset',
@@ -110,6 +74,21 @@ def read_file_as_image(data) -> np.ndarray:
     image = Image.open(BytesIO(data))
     image = image.resize((256, 256)).convert("RGB")
     return np.array(image)
+
+
+def is_oral_image(image: Image.Image) -> bool:
+    """Reject non-oral uploads (sky, buildings, objects, documents) using MobileNetV2 embeddings."""
+    arr = np.array(image.resize((224, 224)).convert("RGB"), dtype=np.float32)
+    arr = (arr / 127.5) - 1.0  # MobileNetV2 preprocess_input
+    batch = np.expand_dims(arr, 0).astype(GATE_INPUT_DETAILS[0]['dtype'])
+    with GATE_LOCK:
+        GATE_INTERPRETER.set_tensor(GATE_INPUT_DETAILS[0]['index'], batch)
+        GATE_INTERPRETER.invoke()
+        emb = GATE_INTERPRETER.get_tensor(GATE_OUTPUT_DETAILS[0]['index'])[0].copy()
+    emb = emb / (np.linalg.norm(emb) + 1e-8)
+    c_sim = float(emb @ ORAL_CENTROID)
+    proto_sim = float(np.max(emb @ ORAL_PROTOTYPES.T))
+    return c_sim >= ORAL_CENTROID_THRESHOLD and proto_sim >= ORAL_PROTO_THRESHOLD
 
 
 def run_inference(img_batch: np.ndarray) -> np.ndarray:
@@ -136,110 +115,36 @@ def chart():
 
 
 # ─────────────────────────────────────────
-# AUTH ROUTES
-# ─────────────────────────────────────────
-
-@app.route('/signup', methods=['GET', 'POST'])
-def signup():
-    if current_user.is_authenticated:
-        return redirect(url_for('index'))
-
-    if request.method == 'POST':
-        username = request.form.get('username', '').strip()
-        email    = request.form.get('email', '').strip().lower()
-        password = request.form.get('password', '')
-        confirm  = request.form.get('confirm_password', '')
-
-        # ── Validation ──
-        error = None
-        if not username or not email or not password or not confirm:
-            error = 'All fields are required.'
-        elif len(username) < 3:
-            error = 'Username must be at least 3 characters.'
-        elif len(password) < 6:
-            error = 'Password must be at least 6 characters.'
-        elif password != confirm:
-            error = 'Passwords do not match.'
-        elif User.query.filter_by(username=username).first():
-            error = 'Username already taken. Please choose another.'
-        elif User.query.filter_by(email=email).first():
-            error = 'An account with this email already exists.'
-
-        if error:
-            flash(error, 'danger')
-            return render_template('signup.html',
-                                   username=username, email=email)
-
-        # ── Create user ──
-        new_user = User(username=username, email=email)
-        new_user.set_password(password)
-        db.session.add(new_user)
-        db.session.commit()
-
-        flash('Account created successfully! Please log in.', 'success')
-        return redirect(url_for('login'))
-
-    return render_template('signup.html')
-
-
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    if current_user.is_authenticated:
-        return redirect(url_for('index'))
-
-    if request.method == 'POST':
-        identifier = request.form.get('identifier', '').strip()
-        password   = request.form.get('password', '')
-        remember   = bool(request.form.get('remember'))
-
-        if not identifier or not password:
-            flash('Please enter your username/email and password.', 'danger')
-            return render_template('login.html', identifier=identifier)
-
-        # Allow login with username OR email
-        user = (User.query.filter_by(username=identifier).first() or
-                User.query.filter_by(email=identifier.lower()).first())
-
-        if user is None or not user.check_password(password):
-            flash('Invalid credentials. Please try again.', 'danger')
-            return render_template('login.html', identifier=identifier)
-
-        login_user(user, remember=remember)
-        flash(f'Welcome back, {user.username}!', 'success')
-
-        next_page = request.args.get('next')
-        return redirect(next_page or url_for('index'))
-
-    return render_template('login.html')
-
-
-@app.route('/logout')
-@login_required
-def logout():
-    logout_user()
-    flash('You have been logged out.', 'info')
-    return redirect(url_for('first'))
-
-
-# ─────────────────────────────────────────
-# PROTECTED ROUTES  (login required)
+# DETECTION ROUTES
 # ─────────────────────────────────────────
 
 @app.route('/index', methods=['GET'])
-@login_required
 def index():
     return render_template('index.html')
 
 
 @app.route('/index', methods=['POST'])
-@login_required
 def predict():
     image_file = request.files.get('imagefile')
     if not image_file or image_file.filename == '':
-        flash('Please upload an image file.', 'warning')
-        return redirect(url_for('index'))
+        return render_template(
+            'index.html',
+            error_message='Please select an image file before clicking Analyse Image.',
+        )
 
-    image = Image.open(image_file).convert('RGB')
+    try:
+        image = Image.open(image_file).convert('RGB')
+    except Exception:
+        return render_template(
+            'index.html',
+            error_message='Could not read this file as an image. Please upload a valid JPG, PNG, JPEG, or WEBP photo.',
+        )
+
+    if not is_oral_image(image):
+        return render_template(
+            'index.html',
+            error_message='No oral or tongue region detected. Please upload a clear, close-up photograph of the mouth or tongue — non-oral images (such as skies, buildings, objects, or documents) cannot be analyzed.',
+        )
 
     with io.BytesIO() as buf:
         image.save(buf, 'jpeg')
@@ -275,16 +180,10 @@ def predict():
     )
 
 
-# Ensure database tables exist on startup (both Gunicorn and direct python execution)
-with app.app_context():
-    db.create_all()
-
-
 # ─────────────────────────────────────────
 # ENTRY POINT
 # ─────────────────────────────────────────
 
 if __name__ == '__main__':
-    print("✓ Database ready  →  users.db")
     port = int(os.environ.get('PORT', 5000))
     app.run(host='0.0.0.0', port=port, debug=os.environ.get('FLASK_DEBUG', '0') == '1')

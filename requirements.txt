@@ -1,6 +1,4 @@
 flask
-flask-sqlalchemy
-flask-login
 numpy<2
 pillow
 ai-edge-litert
