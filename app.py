@@ -1,31 +1,42 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from werkzeug.utils import secure_filename
 
 import os
 import io
 import json
+import threading
 import numpy as np
 from io import BytesIO
 from PIL import Image
-import tensorflow as tf
 
-from tensorflow.keras.utils import load_img, img_to_array
-from keras.applications.vgg16 import preprocess_input, decode_predictions
-from tensorflow.keras.applications.resnet50 import ResNet50
+try:
+    from ai_edge_litert.interpreter import Interpreter
+except ImportError:
+    try:
+        from tflite_runtime.interpreter import Interpreter
+    except ImportError:
+        import tensorflow as tf
+        Interpreter = tf.lite.Interpreter
 
 
 # ─────────────────────────────────────────
 # APP CONFIGURATION
 # ─────────────────────────────────────────
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 app = Flask(__name__)
 
-app.config['SECRET_KEY'] = 'oralscan-secret-key-change-in-production'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///users.db'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'oralscan-secret-key-change-in-production')
+database_url = os.environ.get('DATABASE_URL', f"sqlite:///{os.path.join(BASE_DIR, 'instance', 'users.db')}")
+if database_url.startswith('postgres://'):
+    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+os.makedirs(os.path.join(BASE_DIR, 'instance'), exist_ok=True)
 
 # ─────────────────────────────────────────
 # EXTENSIONS
@@ -70,7 +81,14 @@ def load_user(user_id):
 # ML MODEL  (loaded once at startup)
 # ─────────────────────────────────────────
 
-MODEL = tf.keras.models.load_model(r".\saved_model\1", compile=False)
+MODEL_PATH = os.path.join(BASE_DIR, 'saved_model', 'model.tflite')
+DETAILS_PATH = os.path.join(BASE_DIR, 'saved_model', 'details.json')
+
+INTERPRETER = Interpreter(model_path=MODEL_PATH)
+INTERPRETER.allocate_tensors()
+INPUT_DETAILS = INTERPRETER.get_input_details()
+OUTPUT_DETAILS = INTERPRETER.get_output_details()
+MODEL_LOCK = threading.Lock()
 
 CLASS_NAMES = [
     'hairytonguedataset',
@@ -81,9 +99,8 @@ CLASS_NAMES = [
     'oralthrushdataset',
 ]
 
-disease_dictionary = {}
-
-with open(r".\saved_model\details.json", 'r') as source_file:
+disease_con = []
+with open(DETAILS_PATH, 'r', encoding='utf-8') as source_file:
     CONDITION_DATA = json.load(source_file)
     if 'disease_condition' in CONDITION_DATA:
         disease_con = CONDITION_DATA['disease_condition']
@@ -93,6 +110,14 @@ def read_file_as_image(data) -> np.ndarray:
     image = Image.open(BytesIO(data))
     image = image.resize((256, 256)).convert("RGB")
     return np.array(image)
+
+
+def run_inference(img_batch: np.ndarray) -> np.ndarray:
+    input_tensor = img_batch.astype(INPUT_DETAILS[0]['dtype'])
+    with MODEL_LOCK:
+        INTERPRETER.set_tensor(INPUT_DETAILS[0]['index'], input_tensor)
+        INTERPRETER.invoke()
+        return INTERPRETER.get_tensor(OUTPUT_DETAILS[0]['index']).copy()
 
 
 # ─────────────────────────────────────────
@@ -209,10 +234,12 @@ def index():
 @app.route('/index', methods=['POST'])
 @login_required
 def predict():
-    global disease_dictionary
+    image_file = request.files.get('imagefile')
+    if not image_file or image_file.filename == '':
+        flash('Please upload an image file.', 'warning')
+        return redirect(url_for('index'))
 
-    image_file = request.files['imagefile']
-    image = Image.open(image_file)
+    image = Image.open(image_file).convert('RGB')
 
     with io.BytesIO() as buf:
         image.save(buf, 'jpeg')
@@ -221,9 +248,9 @@ def predict():
     image_arr  = read_file_as_image(image_bytes)
     img_batch  = np.expand_dims(image_arr, 0)
 
-    predictions    = MODEL.predict(img_batch)
-    predicted_class = CLASS_NAMES[np.argmax(predictions[0])]
-    confidence     = np.max(predictions[0])
+    predictions     = run_inference(img_batch)
+    predicted_class = CLASS_NAMES[int(np.argmax(predictions[0]))]
+    confidence      = float(np.max(predictions[0]))
 
     disease_dictionary = {}
     for item in disease_con:
@@ -248,12 +275,16 @@ def predict():
     )
 
 
+# Ensure database tables exist on startup (both Gunicorn and direct python execution)
+with app.app_context():
+    db.create_all()
+
+
 # ─────────────────────────────────────────
 # ENTRY POINT
 # ─────────────────────────────────────────
 
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()          # auto-creates users.db + table on first run
-        print("✓ Database ready  →  users.db")
-    app.run(debug=True)
+    print("✓ Database ready  →  users.db")
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=os.environ.get('FLASK_DEBUG', '0') == '1')
