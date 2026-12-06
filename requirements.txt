@@ -1,5 +1,0 @@
-flask
-numpy
-pillow
-tensorflow-cpu
-gunicorn

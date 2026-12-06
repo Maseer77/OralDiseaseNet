@@ -1184,8 +1184,8 @@
         <li><a href="{{ url_for('first') }}">
           <svg class="ico" width="14" height="14" fill="currentColor" aria-hidden="true"><use href="#ico-house"/></svg></ph-icon> Home
         </a></li>
-        <li><a href="{{ url_for('index') }}">
-          <svg class="ico" width="14" height="14" fill="currentColor" aria-hidden="true"><use href="#ico-user"/></svg></ph-icon> Detect
+        <li><a href="{{ url_for('login') }}">
+          <svg class="ico" width="14" height="14" fill="currentColor" aria-hidden="true"><use href="#ico-user"/></svg></ph-icon> Login
         </a></li>
         <li><a href="{{ url_for('index') }}" class="active">
           <svg class="ico" width="14" height="14" fill="currentColor" aria-hidden="true"><use href="#ico-scan"/></svg></ph-icon> Test
@@ -1641,19 +1641,13 @@
       if (e.key === 'Escape') { closeModal(); closeHowWorks(); }
     });
 
-    /* Spinner on submit */
+    /* Spinner on submit + open modal */
     var form = document.getElementById('predictForm');
     var btn  = document.getElementById('predictBtn');
     if (form && btn) {
       form.addEventListener('submit', function(){
-        var fileInput = document.getElementById('file');
-        if (!fileInput || !fileInput.files || !fileInput.files.length) {
-          return;
-        }
-        setTimeout(function(){
-          btn.classList.add('loading');
-          btn.disabled = true;
-        }, 0);
+        btn.classList.add('loading'); btn.disabled = true;
+        revealResults();
       });
     }
 
