@@ -1641,13 +1641,19 @@
       if (e.key === 'Escape') { closeModal(); closeHowWorks(); }
     });
 
-    /* Spinner on submit + open modal */
+    /* Spinner on submit */
     var form = document.getElementById('predictForm');
     var btn  = document.getElementById('predictBtn');
     if (form && btn) {
       form.addEventListener('submit', function(){
-        btn.classList.add('loading'); btn.disabled = true;
-        revealResults();
+        var fileInput = document.getElementById('file');
+        if (!fileInput || !fileInput.files || !fileInput.files.length) {
+          return;
+        }
+        setTimeout(function(){
+          btn.classList.add('loading');
+          btn.disabled = true;
+        }, 0);
       });
     }
 
