@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — OralScan AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Nunito+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ico-heartbeat" viewBox="0 0 256 256"><path fill="currentColor" d="M178 28c-20.08 0-37.92 8.57-50 23.8C115.92 36.57 98.08 28 78 28a74.08 74.08 0 0 0-74 74c0 70.76 93.11 134.54 124.45 154.1a7.94 7.94 0 0 0 8.36 0C167.94 236.06 236 178.1 236 128V128c0-40.8-26-74-58-74Zm-18 124h-20l-12-20-24 44a8 8 0 0 1-14.14-.89L76 152H56a8 8 0 0 1 0-16h28a8 8 0 0 1 7.13 4.41l10.68 21.36 24-44a8 8 0 0 1 14.18.89L152 140h8a8 8 0 0 1 0 16Z"/></symbol>
+    <symbol id="ico-user" viewBox="0 0 256 256"><path fill="currentColor" d="M128 26a102 102 0 1 0 102 102A102.12 102.12 0 0 0 128 26Zm0 40a38 38 0 1 1-38 38 38 38 0 0 1 38-38Zm0 168a90 90 0 0 1-69.25-32.63C72 176.1 96.7 166 128 166s56 10.1 69.25 27.37A90 90 0 0 1 128 234Z"/></symbol>
+    <symbol id="ico-lock" viewBox="0 0 256 256"><path fill="currentColor" d="M208 80h-32V56a48 48 0 0 0-96 0v24H48a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V96a16 16 0 0 0-16-16ZM96 56a32 32 0 0 1 64 0v24H96Zm40 112.72V184a8 8 0 0 1-16 0v-15.28a24 24 0 1 1 16 0Z"/></symbol>
+    <symbol id="ico-mail" viewBox="0 0 256 256"><path fill="currentColor" d="M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8Zm-96 85.15L60.42 64h135.16ZM98.91 128 40 174.84V81.16Zm11.84 10.85 12 9a8 8 0 0 0 9.42 0l12-9 57.65 47.15H53.18ZM157.09 128 216 81.16v93.68Z"/></symbol>
+    <symbol id="ico-eye" viewBox="0 0 256 256"><path fill="currentColor" d="M247.31 124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57 61.26 162.88 48 128 48S61.43 61.26 36.34 86.35C17.51 105.18 9 124 8.69 124.76a8 8 0 0 0 0 6.48c.35.79 8.82 19.57 27.65 38.41C61.43 194.74 93.12 208 128 208s66.57-13.26 91.66-38.35c18.83-18.84 27.3-37.62 27.65-38.41a8 8 0 0 0 0-6.48ZM128 192c-30.78 0-57.67-11.19-79.93-33.25A133.47 133.47 0 0 1 25 128a133.33 133.33 0 0 1 23.07-30.75C70.33 75.19 97.22 64 128 64s57.67 11.19 79.93 33.25A133.52 133.52 0 0 1 231.05 128C223.84 141.46 192.43 192 128 192Zm0-112a48 48 0 1 0 48 48 48.05 48.05 0 0 0-48-48Zm0 80a32 32 0 1 1 32-32 32 32 0 0 1-32 32Z"/></symbol>
+    <symbol id="ico-eye-slash" viewBox="0 0 256 256"><path fill="currentColor" d="m228 175-19.53-22.08A140.25 140.25 0 0 0 231.31 131a8 8 0 0 0-14.62-6.46A123.87 123.87 0 0 1 192 155.27l-18.79-21.24a55.94 55.94 0 0 0-57.82-76.92l-19.24-21.76a8 8 0 1 0-11.9 10.66l19.39 21.93A139.57 139.57 0 0 0 24.69 131a8 8 0 0 0 14.62 6.45 123.75 123.75 0 0 1 44.37-52.17l17 19.22a56 56 0 0 0 74.56 76.07L192 201a8 8 0 1 0 12-10.57Zm-100-15.73a40 40 0 0 1-18.1-45.26ZM128 176a39.73 39.73 0 0 1-18.18-4.38l-9.16-10.36A39.89 39.89 0 0 1 128 96a40 40 0 0 1 40 40 39.67 39.67 0 0 1-6.8 22.17l-10.63-12A23.84 23.84 0 0 0 152 136a24 24 0 0 0-24-24 23.54 23.54 0 0 0-7.91 1.38L107.15 100A40 40 0 0 1 168 136c0 6.28-1.44 12.23-4 17.42l10.63 12A39.84 39.84 0 0 1 128 176Z"/></symbol>
+    <symbol id="ico-check" viewBox="0 0 256 256"><path fill="currentColor" d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Z"/></symbol>
+  </svg>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal:    #2563eb;
+      --teal-l:  #3b82f6;
+      --teal-d:  #1d4ed8;
+      --bg:      #f0f7ff;
+      --surface: #ffffff;
+      --border:  rgba(37,99,235,0.15);
+      --text:    #0f172a;
+      --text-2:  #475569;
+      --text-3:  #94a3b8;
+      --danger:  #dc2626;
+      --success: #059669;
+      --warning: #d97706;
+      --info:    #0284c7;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* NAV — identical to login.html */
+    .navbar {
+      background: rgba(240,247,255,0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 20px rgba(37,99,235,.07);
+      height: 68px; display: flex; align-items: center; flex-shrink: 0;
+    }
+    .nav-inner {
+      width: 100%; max-width: 1240px; margin: 0 auto;
+      padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(145deg, var(--teal-l) 0%, var(--teal-d) 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(37,99,235,.3); color: #fff;
+    }
+    .brand-name {
+      font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 800;
+      color: var(--teal-d); letter-spacing: -.35px; display: block;
+    }
+    .brand-sub {
+      font-size: .67rem; font-weight: 600; color: var(--teal-l);
+      letter-spacing: .55px; text-transform: uppercase; display: block;
+    }
+    .nav-links { display: flex; align-items: center; gap: 2px; list-style: none; }
+    .nav-links a {
+      padding: 7px 14px; border-radius: 10px; font-size: .84rem;
+      font-weight: 500; color: var(--text-2); text-decoration: none; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+    .nav-cta {
+      background: var(--teal); color: #fff; border: none;
+      padding: .55rem 1.4rem; border-radius: 8px; font-size: .9rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: var(--teal-d); transform: translateY(-1px); }
+
+    /* PAGE */
+    .page-wrap {
+      flex: 1; display: flex; align-items: center;
+      justify-content: center; padding: 2.8rem 1.5rem; position: relative; overflow: hidden;
+    }
+    .page-wrap::before {
+      content: ''; position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(59,130,246,.10) 0%, transparent 70%);
+      top: -80px; left: -80px; border-radius: 50%; pointer-events: none;
+    }
+    .page-wrap::after {
+      content: ''; position: absolute;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(29,78,216,.08) 0%, transparent 70%);
+      bottom: -40px; right: -40px; border-radius: 50%; pointer-events: none;
+    }
+
+    /* CARD */
+    .auth-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 8px 48px rgba(37,99,235,.10), 0 2px 12px rgba(0,0,0,.04);
+      padding: 2.5rem 2.6rem 2.4rem;
+      width: 100%; max-width: 460px;
+      position: relative; z-index: 1;
+      animation: cardIn .45s cubic-bezier(.22,.61,.36,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-brand {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; margin-bottom: 1.6rem; text-align: center;
+    }
+    .card-brand-mark {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(145deg, var(--teal-l), var(--teal-d));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(37,99,235,.28); color: #fff;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem; font-weight: 700; color: var(--teal-d); letter-spacing: -.4px;
+    }
+    .card-sub { font-size: .84rem; color: var(--text-3); margin-top: 2px; }
+
+    /* FLASH */
+    .flash-list { list-style: none; margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 8px; }
+    .flash {
+      padding: .7rem 1rem; border-radius: 10px;
+      font-size: .84rem; font-weight: 600; line-height: 1.45;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .flash.danger  { background: #fef2f2; color: var(--danger);  border: 1px solid #fecaca; }
+    .flash.success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+    .flash.warning { background: #fffbeb; color: var(--warning); border: 1px solid #fde68a; }
+    .flash.info    { background: #f0f9ff; color: var(--info);    border: 1px solid #bae6fd; }
+
+    /* TWO-COL grid for username + email */
+    .form-row-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem;
+    }
+    @media (max-width: 460px) { .form-row-2 { grid-template-columns: 1fr; } }
+
+    /* FORM */
+    .form-group { margin-bottom: 1.2rem; }
+    .form-label {
+      display: block; font-size: .82rem; font-weight: 700;
+      color: var(--text); margin-bottom: .45rem; letter-spacing: .1px;
+    }
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--text-3); pointer-events: none; display: flex;
+    }
+    .form-input {
+      width: 100%; padding: .72rem 1rem .72rem 2.65rem;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'Nunito Sans', sans-serif;
+      font-size: .92rem; color: var(--text); background: #fafcff;
+      transition: border-color .2s, box-shadow .2s; outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+      background: #fff;
+    }
+    .form-input::placeholder { color: var(--text-3); }
+    .form-input.valid   { border-color: #10b981; }
+    .form-input.invalid { border-color: var(--danger); }
+
+    .toggle-pw {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--text-3); padding: 2px; display: flex; transition: color .2s;
+    }
+    .toggle-pw:hover { color: var(--teal); }
+
+    /* PASSWORD STRENGTH */
+    .pw-strength { margin-top: 8px; }
+    .pw-bar {
+      height: 4px; border-radius: 4px; background: var(--border);
+      overflow: hidden; margin-bottom: 4px;
+    }
+    .pw-bar-fill {
+      height: 100%; border-radius: 4px; width: 0;
+      transition: width .35s, background .35s;
+    }
+    .pw-hint { font-size: .75rem; color: var(--text-3); }
+
+    /* SUBMIT */
+    .btn-submit {
+      width: 100%; padding: .82rem;
+      background: linear-gradient(135deg, var(--teal-l), var(--teal-d));
+      color: #fff; border: none; border-radius: 10px;
+      font-family: 'Nunito Sans', sans-serif;
+      font-size: .98rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 18px rgba(37,99,235,.28);
+      transition: transform .15s, box-shadow .15s;
+      position: relative; overflow: hidden;
+    }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(37,99,235,.36); }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* TERMS */
+    .terms-row {
+      display: flex; align-items: flex-start; gap: 9px;
+      margin-bottom: 1.3rem; font-size: .8rem; color: var(--text-2);
+    }
+    .terms-row input[type="checkbox"] {
+      accent-color: var(--teal); margin-top: 2px; flex-shrink: 0;
+    }
+    .terms-row a { color: var(--teal); text-decoration: none; font-weight: 600; }
+    .terms-row a:hover { text-decoration: underline; }
+
+    /* DIVIDER */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 1.4rem 0; color: var(--text-3); font-size: .78rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* SWITCH */
+    .switch-link { text-align: center; font-size: .84rem; color: var(--text-2); }
+    .switch-link a { color: var(--teal); font-weight: 700; text-decoration: none; }
+    .switch-link a:hover { text-decoration: underline; }
+
+    /* PERKS */
+    .perks {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 1.5rem; justify-content: center;
+    }
+    .perk {
+      display: flex; align-items: center; gap: 5px;
+      font-size: .74rem; color: var(--text-2); font-weight: 500;
+    }
+    .perk svg { color: var(--success); flex-shrink: 0; }
+
+    footer {
+      text-align: center; padding: 1.5rem;
+      font-size: .75rem; color: var(--text-3);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('first') }}" class="brand">
+        <div class="brand-mark">
+          <svg width="22" height="22" fill="currentColor" style="color:#fff"><use href="#ico-heartbeat"/></svg>
+        </div>
+        <div>
+          <span class="brand-name">OralScan AI</span>
+          <span class="brand-sub">AI Oral Diagnostics</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('first') }}">Home</a></li>
+        <li><a href="{{ url_for('login') }}">Login</a></li>
+      </ul>
+      <a href="{{ url_for('login') }}" class="nav-cta">Sign In →</a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="page-wrap">
+    <div class="auth-card">
+
+      <!-- Brand header -->
+      <div class="card-brand">
+        <div class="card-brand-mark">
+          <svg width="28" height="28" fill="currentColor" style="color:#fff"><use href="#ico-check"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Create Account</div>
+          <div class="card-sub">Join OralScan AI — free, instant access</div>
+        </div>
+      </div>
+
+      <!-- Perks -->
+      <div class="perks">
+        <div class="perk">
+          <svg width="13" height="13" fill="currentColor"><use href="#ico-check"/></svg>
+          Free forever
+        </div>
+        <div class="perk">
+          <svg width="13" height="13" fill="currentColor"><use href="#ico-check"/></svg>
+          Instant results
+        </div>
+        <div class="perk">
+          <svg width="13" height="13" fill="currentColor"><use href="#ico-check"/></svg>
+          6 disease classes
+        </div>
+      </div>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <ul class="flash-list">
+            {% for category, message in messages %}
+              <li class="flash {{ category }}">
+                {% if category == 'danger' %}⚠{% elif category == 'success' %}✓{% elif category == 'info' %}ℹ{% else %}!{% endif %}
+                {{ message }}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Signup form -->
+      <form method="POST" action="{{ url_for('signup') }}" novalidate id="signupForm">
+
+        <div class="form-row-2">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" for="username">Username</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" fill="currentColor"><use href="#ico-user"/></svg>
+              </span>
+              <input
+                class="form-input"
+                type="text"
+                id="username"
+                name="username"
+                value="{{ username or '' }}"
+                placeholder="john_doe"
+                required
+                autocomplete="username"
+                minlength="3"
+              >
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" for="email">Email</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" fill="currentColor"><use href="#ico-mail"/></svg>
+              </span>
+              <input
+                class="form-input"
+                type="email"
+                id="email"
+                name="email"
+                value="{{ email or '' }}"
+                placeholder="you@example.com"
+                required
+                autocomplete="email"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" fill="currentColor"><use href="#ico-lock"/></svg>
+            </span>
+            <input
+              class="form-input"
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Min. 6 characters"
+              required
+              autocomplete="new-password"
+              minlength="6"
+              oninput="updateStrength(this.value)"
+            >
+            <button type="button" class="toggle-pw" onclick="togglePw('password', this)" aria-label="Toggle password">
+              <svg width="16" height="16" fill="currentColor"><use href="#ico-eye"/></svg>
+            </button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-bar"><div class="pw-bar-fill" id="pwBar"></div></div>
+            <div class="pw-hint" id="pwHint">Enter a password</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" fill="currentColor"><use href="#ico-lock"/></svg>
+            </span>
+            <input
+              class="form-input"
+              type="password"
+              id="confirm_password"
+              name="confirm_password"
+              placeholder="Repeat your password"
+              required
+              autocomplete="new-password"
+              oninput="checkMatch()"
+            >
+            <button type="button" class="toggle-pw" onclick="togglePw('confirm_password', this)" aria-label="Toggle confirm password">
+              <svg width="16" height="16" fill="currentColor"><use href="#ico-eye"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Create My Account →</button>
+
+      </form>
+
+      <div class="divider">already have an account?</div>
+
+      <div class="switch-link">
+        <a href="{{ url_for('login') }}">Sign in instead</a>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    OralScan AI &mdash; For research and screening purposes only. Not a substitute for professional medical advice.
+  </footer>
+
+  <script>
+    /* Toggle password visibility */
+    function togglePw(inputId, btn) {
+      var inp = document.getElementById(inputId);
+      var showing = inp.type === 'text';
+      inp.type = showing ? 'password' : 'text';
+      var use = btn.querySelector('use');
+      use.setAttribute('href', showing ? '#ico-eye' : '#ico-eye-slash');
+    }
+
+    /* Password strength meter */
+    function updateStrength(val) {
+      var bar  = document.getElementById('pwBar');
+      var hint = document.getElementById('pwHint');
+      if (!val) {
+        bar.style.width = '0'; bar.style.background = '';
+        hint.textContent = 'Enter a password'; hint.style.color = 'var(--text-3)';
+        return;
+      }
+      var score = 0;
+      if (val.length >= 6)  score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      var labels = ['Too short','Weak','Fair','Good','Strong','Very strong'];
+      var colors = ['#dc2626','#f97316','#eab308','#22c55e','#16a34a','#15803d'];
+      var widths  = ['15%','30%','50%','70%','85%','100%'];
+
+      bar.style.width      = widths[score];
+      bar.style.background = colors[score];
+      hint.textContent     = labels[score];
+      hint.style.color     = colors[score];
+    }
+
+    /* Confirm password match indicator */
+    function checkMatch() {
+      var pw  = document.getElementById('password').value;
+      var cpw = document.getElementById('confirm_password');
+      if (!cpw.value) { cpw.classList.remove('valid','invalid'); return; }
+      if (cpw.value === pw) {
+        cpw.classList.add('valid'); cpw.classList.remove('invalid');
+      } else {
+        cpw.classList.add('invalid'); cpw.classList.remove('valid');
+      }
+    }
+  </script>
+
+</body>
+</html>
