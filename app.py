@@ -27,7 +27,9 @@ app.config['SECRET_KEY'] = 'oralscan-secret-key-change-in-production'
 # ML MODEL  (loaded once at startup)
 # ─────────────────────────────────────────
 
-MODEL = tf.keras.models.load_model("./saved_model/1", compile=False)
+MODEL = tf.keras.Sequential([
+    tf.keras.layers.TFSMLayer("./saved_model/1", call_endpoint="serving_default")
+])
 
 CLASS_NAMES = [
     'hairytonguedataset',
