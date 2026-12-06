@@ -83,18 +83,20 @@ def predict():
     global disease_dictionary
 
     image_file = request.files['imagefile']
-    image = Image.open(image_file)
+    image = Image.open(image_file).convert("RGB")
 
     with io.BytesIO() as buf:
         image.save(buf, 'jpeg')
         image_bytes = buf.getvalue()
 
     image_arr  = read_file_as_image(image_bytes)
-    img_batch  = np.expand_dims(image_arr, 0)
+    img_batch  = np.expand_dims(image_arr, 0).astype(np.float32)
 
-    predictions    = MODEL.predict(img_batch)
+    predictions = MODEL.predict(img_batch)
+    if isinstance(predictions, dict):
+        predictions = next(iter(predictions.values()))
     predicted_class = CLASS_NAMES[np.argmax(predictions[0])]
-    confidence     = np.max(predictions[0])
+    confidence     = float(np.max(predictions[0]))
 
     disease_dictionary = {}
     for item in disease_con:
